@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <style>
+    :root {
+      --bg:#0d0f3c; --accent:#f5a623; --accent-2:#5c6ef8;
+      --white:#ffffff; --text-muted:#b0b8e8; --btn-radius:32px;
+      --card-bg:rgba(255,255,255,0.07); --card-border:rgba(255,255,255,0.12);
+    }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    html,body{height:100%;font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--white);overflow-x:hidden}
+    .page{display:none} .page.active{display:block}
+
+    /* NAVBAR */
+    .navbar{display:flex;align-items:center;justify-content:center;gap:2.5rem;padding:1.4rem 3rem;position:relative;z-index:10}
+    .nav-links{display:flex;list-style:none;gap:2rem;align-items:center}
+    .nav-links a{text-decoration:none;color:var(--white);font-size:.9rem;font-weight:500;opacity:.85;transition:opacity .2s;cursor:pointer}
+    .nav-links a:hover{opacity:1}
+    .nav-active{background:var(--accent)!important;color:#0d0f3c!important;padding:.35rem 1.1rem;border-radius:var(--btn-radius);opacity:1!important;font-weight:700!important}
+    .btn-signin-nav{text-decoration:none;color:var(--white);font-size:.9rem;font-weight:500;opacity:.85;transition:opacity .2s;margin-left:1rem;cursor:pointer;background:none;border:none}
+    .btn-signin-nav:hover{opacity:1}
+
+    /* HERO */
+    .hero{position:relative;min-height:calc(100vh - 80px);display:flex;align-items:center;justify-content:center;gap:5vw;padding:3rem 6vw 5rem;overflow:hidden}
+    .blob{position:absolute;border-radius:50%;filter:blur(80px);opacity:.35;pointer-events:none}
+    .blob-1{width:420px;height:420px;background:radial-gradient(circle,#3a4fde,transparent 70%);top:-60px;left:5%}
+    .blob-2{width:350px;height:350px;background:radial-gradient(circle,#6c3fc4,transparent 70%);top:10%;left:20%}
+    .blob-3{width:300px;height:300px;background:radial-gradient(circle,#1e2fa8,transparent 70%);bottom:5%;left:30%}
+    .robot-wrapper{position:relative;display:flex;align-items:center;gap:1.5rem;flex-shrink:0;animation:float 4s ease-in-out infinite}
+    @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-18px)}}
+    .chat-bubble{background:var(--white);border-radius:14px;padding:.7rem 1rem;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+    .bubble-left{border-bottom-left-radius:4px} .bubble-right{border-bottom-right-radius:4px}
+    .dots{display:flex;gap:5px}
+    .dots i{display:block;width:9px;height:9px;border-radius:50%;background:var(--accent);animation:pulse-dot 1.4s ease-in-out infinite;font-style:normal}
+    .dots i:nth-child(2){animation-delay:.2s} .dots i:nth-child(3){animation-delay:.4s}
+    @keyframes pulse-dot{0%,80%,100%{transform:scale(.7);opacity:.5}40%{transform:scale(1);opacity:1}}
+    .robot{display:flex;flex-direction:column;align-items:center}
+    .robot-head{position:relative;width:130px;height:130px;background:linear-gradient(160deg,#dce0f5 30%,#b0b8e8 100%);border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 0 40px rgba(92,110,248,.5),inset 0 -6px 12px rgba(0,0,0,.1)}
+    .robot-antenna{position:absolute;top:-22px;left:50%;transform:translateX(-50%);width:6px;height:22px;background:#b0b8e8;border-radius:4px}
+    .robot-antenna::after{content:'';position:absolute;top:-8px;left:50%;transform:translateX(-50%);width:13px;height:13px;background:var(--white);border-radius:50%;box-shadow:0 0 8px rgba(255,255,255,.8)}
+    .robot-ears{position:absolute;width:100%;top:30px}
+    .ear{position:absolute;width:18px;height:30px;background:#b0b8e8;border-radius:8px;top:0}
+    .ear-left{left:-10px} .ear-right{right:-10px}
+    .robot-face{width:90px;height:75px;background:linear-gradient(180deg,#1a2280,#0d0f3c);border-radius:50%;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;row-gap:6px;column-gap:16px;box-shadow:0 0 20px rgba(0,200,255,.4)}
+    .robot-eye{width:22px;height:14px;background:#00e5ff;border-radius:50%;box-shadow:0 0 10px #00e5ff;animation:blink 3.5s ease-in-out infinite}
+    .robot-smile{width:32px;border-bottom:3px solid #00e5ff;border-radius:0 0 20px 20px;height:10px;flex-basis:100%;margin:0 auto}
+    @keyframes blink{0%,90%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+    .robot-body{position:relative;width:110px;height:105px;background:linear-gradient(160deg,#dce0f5 30%,#b0b8e8 100%);border-radius:28px 28px 35px 35px;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 24px rgba(0,0,0,.25);margin-top:-6px}
+    .robot-chest-light{width:28px;height:28px;border-radius:50%;background:radial-gradient(circle,#00e5ff,#0066cc);box-shadow:0 0 18px rgba(0,229,255,.8);animation:glow 2s ease-in-out infinite}
+    @keyframes glow{0%,100%{box-shadow:0 0 18px rgba(0,229,255,.8)}50%{box-shadow:0 0 32px rgba(0,229,255,1)}}
+    .robot-arm{position:absolute;width:20px;height:55px;background:linear-gradient(180deg,#dce0f5,#b0b8e8);border-radius:10px;top:15px}
+    .arm-left{left:-22px;transform:rotate(10deg)} .arm-right{right:-22px;transform:rotate(-10deg)}
+    .hero-content{max-width:440px;z-index:2}
+    .hero-title{font-family:'Syne',sans-serif;font-size:clamp(2.8rem,6vw,4.5rem);font-weight:800;line-height:1.05;color:var(--white);margin-bottom:1.2rem;animation:slide-up .7s ease both}
+    .accent{color:var(--accent)}
+    .hero-desc{font-size:.95rem;line-height:1.7;color:var(--text-muted);margin-bottom:2rem;animation:slide-up .7s .15s ease both}
+    .btn-run{display:inline-block;background:var(--accent);color:#0d0f3c;text-decoration:none;font-family:'Syne',sans-serif;font-weight:700;font-size:.9rem;letter-spacing:.05em;padding:.85rem 2.2rem;border-radius:var(--btn-radius);text-transform:uppercase;cursor:pointer;transition:transform .2s,box-shadow .2s;box-shadow:0 6px 20px rgba(245,166,35,.4);animation:slide-up .7s .3s ease both;border:none}
+    .btn-run:hover{transform:translateY(-3px);box-shadow:0 10px 28px rgba(245,166,35,.55)}
+    .hero-tagline{position:absolute;bottom:2.2rem;left:50%;transform:translateX(-50%);font-size:.88rem;color:var(--text-muted);white-space:nowrap;letter-spacing:.03em}
+    .deco{position:absolute;pointer-events:none;font-size:2.8rem;color:var(--accent-2);animation:float 5s ease-in-out infinite}
+    .deco-heart-1{top:10%;right:8%;animation-delay:0s;font-size:3.5rem}
+    .deco-heart-2{top:40%;right:14%;animation-delay:.8s;font-size:2rem}
+    .deco-star{top:14%;right:18%;animation-delay:1.2s;font-size:2.2rem;color:#9fb0ff}
+    @keyframes slide-up{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:translateY(0)}}
+
+    /* SIGN-IN OVERLAY */
+    .signin-overlay{position:fixed;inset:0;z-index:100;background:rgba(5,7,35,.85);display:none;align-items:center;justify-content:center;backdrop-filter:blur(6px)}
+    .signin-overlay.open{display:flex}
+    .signin-card{background:#13163d;border:1px solid rgba(255,255,255,.14);border-radius:20px;padding:2.5rem 2rem;width:100%;max-width:420px;position:relative;animation:pop-in .3s ease}
+    @keyframes pop-in{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:scale(1)}}
+    .signin-close{position:absolute;top:1rem;right:1.2rem;background:none;border:none;color:var(--text-muted);font-size:1.4rem;cursor:pointer;line-height:1;transition:color .2s}
+    .signin-close:hover{color:var(--white)}
+    .signin-logo{display:flex;align-items:center;gap:.6rem;margin-bottom:1.8rem}
+    .signin-logo-dot{width:36px;height:36px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:1.1rem}
+    .signin-logo span{font-family:'Syne',sans-serif;font-weight:800;font-size:1.1rem}
+    .signin-card h2{font-family:'Syne',sans-serif;font-weight:800;font-size:1.6rem;margin-bottom:.4rem}
+    .signin-card p.sub{font-size:.88rem;color:var(--text-muted);margin-bottom:1.8rem}
+    .form-group{margin-bottom:1.1rem}
+    .form-group label{display:block;font-size:.8rem;color:var(--text-muted);margin-bottom:.4rem;font-weight:500;letter-spacing:.02em}
+    .form-group input{width:100%;padding:.75rem 1rem;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:10px;color:var(--white);font-family:'DM Sans',sans-serif;font-size:.9rem;outline:none;transition:border-color .2s}
+    .form-group input::placeholder{color:rgba(176,184,232,.45)}
+    .form-group input:focus{border-color:var(--accent-2)}
+    .pw-wrap{position:relative}
+    .pw-wrap input{padding-right:2.8rem}
+    .pw-toggle{position:absolute;right:.9rem;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:.85rem;padding:0;font-family:'DM Sans',sans-serif}
+    .btn-submit{width:100%;padding:.85rem;background:var(--accent);color:#0d0f3c;border:none;border-radius:var(--btn-radius);font-family:'Syne',sans-serif;font-weight:700;font-size:.95rem;letter-spacing:.05em;cursor:pointer;text-transform:uppercase;transition:transform .2s,box-shadow .2s;box-shadow:0 6px 20px rgba(245,166,35,.35);margin-top:.4rem}
+    .btn-submit:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(245,166,35,.5)}
+    .error-msg{display:none;font-size:.82rem;color:#ff7070;text-align:center;margin-top:.8rem}
+    .error-msg.show{display:block}
+
+    /* DASHBOARD */
+    #page-dashboard{background:#f8fafc}
+    #page-dashboard .dash-nav{display:flex;align-items:center;justify-content:space-between;padding:1.2rem 2rem;background:#fff;border-bottom:1px solid #e2e8f0;box-shadow:0 16px 40px rgba(15,23,42,.05)}
+    .dash-nav-brand{font-family:'Syne',sans-serif;font-weight:800;font-size:1.15rem;color:#0f172a}
+    .dash-nav-brand span{color:#2563eb}
+    .dash-nav-right{display:flex;align-items:center;gap:.75rem}
+    .dash-notice{display:flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:14px;background:#eff6ff;color:#1d4ed8;font-size:1rem}
+    .dash-user-email{color:#334155;font-size:.9rem;padding:.6rem 1rem;border-radius:18px;background:#f8fafc;border:1px solid #e2e8f0}
+    .dash-role-badge{font-size:.75rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:.4rem .85rem;border-radius:999px;background:#eff6ff;color:#1d4ed8;border:1px solid #dbeafe}
+    .badge-student{background:rgba(59,130,246,.12);color:#1d4ed8}
+    .badge-staff{background:rgba(29,158,117,.12);color:#166534}
+    .badge-admin{background:rgba(59,130,246,.12);color:#1d4ed8}
+    .btn-logout{background:#fff;border:1px solid rgba(15,23,42,.08);color:#0f172a;font-size:.82rem;padding:.45rem 1rem;border-radius:18px;cursor:pointer;transition:all .2s;font-family:'DM Sans',sans-serif;box-shadow:0 8px 20px rgba(15,23,42,.04)}
+    .btn-logout:hover{background:#eff6ff;color:#0f172a}
+    .dash-body{padding:2rem;max-width:1320px;margin:0 auto;background:#f8fafc;}
+    .dash-welcome{margin-bottom:1.25rem}
+    .dash-welcome h1{font-family:'Syne',sans-serif;font-weight:800;font-size:1.9rem;margin-bottom:.4rem;color:#0f172a}
+    .dash-welcome p{color:#475569;font-size:.95rem}
+    .dash-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem;margin-bottom:1.6rem}
+    .dash-card{background:#fff;border:1px solid #e2e8f0;border-radius:24px;padding:1.5rem;box-shadow:0 18px 40px rgba(15,23,42,.04)}
+    .dash-card-icon{width:50px;height:50px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:1.4rem;margin-bottom:1rem;color:#fff}
+    .icon-blue{background:#eff6ff;color:#1d4ed8} .icon-green{background:#dcfce7;color:#166534}
+    .icon-amber{background:#ffedd5;color:#b45309} .icon-pink{background:#fce7f3;color:#be185d}
+    .dash-card h3{font-size:.9rem;color:#64748b;margin-bottom:.55rem;font-weight:700}
+    .dash-card .val{font-size:1.75rem;font-family:'Syne',sans-serif;font-weight:800;color:#0f172a}
+    .dash-section-title{font-family:'Syne',sans-serif;font-weight:700;font-size:.95rem;margin-bottom:1rem;color:#334155;text-transform:uppercase;letter-spacing:.08em}
+    .dash-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:.85rem;margin-bottom:1.9rem}
+    .dash-list-item{background:#fff;border:1px solid #e2e8f0;border-radius:20px;padding:1rem 1.1rem;display:flex;align-items:center;justify-content:space-between;gap:.75rem;box-shadow:0 16px 30px rgba(15,23,42,.03)}
+    .dash-list-item span{font-size:.95rem;color:#334155}
+    .dash-list-item .tag{font-size:.75rem;padding:.35rem .9rem;border-radius:999px;font-weight:700}
+    .tag-blue{background:#f0f9ff;color:#0369a1}
+    .tag-green{background:#ecfdf5;color:#166534}
+    .tag-amber{background:#fffbeb;color:#92400e}
+    .tag-red{background:#fee2e2;color:#be123c}
+    .dash-chatbot-btn{display:inline-flex;align-items:center;gap:.6rem;background:#2563eb;color:#fff;border:none;padding:.95rem 1.7rem;border-radius:999px;font-family:'Syne',sans-serif;font-weight:700;font-size:.95rem;letter-spacing:.03em;cursor:pointer;transition:transform .2s,box-shadow .2s;box-shadow:0 18px 40px rgba(37,99,235,.17)}
+    .dash-chatbot-btn:hover{transform:translateY(-1px);box-shadow:0 22px 48px rgba(37,99,235,.2)}
+
+    .admin-grid{display:grid;grid-template-columns:280px 1fr;gap:1.5rem;}
+    .admin-sidebar{background:#fff;border:1px solid #e2e8f0;border-radius:24px;padding:1.5rem;min-height:calc(100vh - 124px);box-shadow:0 22px 60px rgba(15,23,42,.05);}
+    .admin-sidebar h3{margin:0 0 1rem;font-size:1rem;color:#0f172a;font-weight:800;letter-spacing:.02em;}
+    .admin-sidebar nav{display:flex;flex-direction:column;gap:.5rem;}
+    .admin-sidebar a{display:flex;align-items:center;gap:.75rem;padding:.95rem 1.1rem;border-radius:18px;text-decoration:none;color:#475569;background:#f8fafc;transition:background .2s,color .2s;font-size:.95rem;}
+    .admin-sidebar a.active,.admin-sidebar a:hover{background:#eff6ff;color:#1d4ed8;}
+    .admin-main{background:#fff;border:1px solid #e2e8f0;border-radius:24px;padding:1.5rem;box-shadow:0 22px 60px rgba(15,23,42,.05);}
+    .admin-head{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-bottom:1.5rem;}
+    .admin-head h2{margin:0;font-size:1.6rem;color:#0f172a;}
+    .admin-head p{margin:0;color:#64748b;font-size:.95rem;}
+    .admin-toolbar{display:flex;align-items:center;gap:.9rem;flex-wrap:wrap;}
+    .search-group{display:flex;align-items:center;gap:.75rem;background:#f8fafc;border:1px solid #cbd5e1;border-radius:16px;padding:.75rem 1rem;}
+    .search-group input{border:none;background:transparent;color:#0f172a;width:240px;outline:none;}
+    .search-group input::placeholder{color:#94a3b8;}
+    .action-button{background:#2563eb;color:#fff;border:none;border-radius:999px;padding:.95rem 1.4rem;font-weight:700;cursor:pointer;box-shadow:0 18px 40px rgba(37,99,235,.15);}
+    .admin-table{width:100%;border-collapse:collapse;margin-top:1rem;}
+    .admin-table th,.admin-table td{padding:1.15rem 1rem;text-align:left;border-bottom:1px solid #e2e8f0;color:#475569;}
+    .admin-table th{color:#64748b;font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;}
+    .admin-table tbody tr:hover{background:#eef2ff;}
+    .admin-table .status-pill{display:inline-flex;align-items:center;gap:.35rem;padding:.35rem .75rem;border-radius:999px;font-size:.78rem;font-weight:700;}
+    .pill-blue{background:#eff6ff;color:#1d4ed8;}
+    .pill-green{background:#dcfce7;color:#166534;}
+    .action-chip{display:inline-flex;align-items:center;justify-content:center;min-width:72px;padding:.55rem .9rem;border-radius:999px;border:none;font-size:.82rem;cursor:pointer;color:#fff;}
+    .action-view{background:#3b82f6;}
+    .action-edit{background:#fb923c;}
+    .action-delete{background:#ef4444;}
+
+    @media(max-width:1120px){
+      .admin-grid{grid-template-columns:1fr;}
+      .admin-sidebar{min-height:auto;}
+      .search-group input{width:180px;}
+    }
+    @media(max-width:768px){
+      .hero{flex-direction:column;text-align:center;padding-bottom:6rem}
+      .hero-content{max-width:100%}
+      .navbar{flex-wrap:wrap;gap:1rem;padding:1rem}
+      .nav-links{gap:1rem}
+      .deco-heart-1{right:3%} .deco-heart-2{right:6%}
+      .signin-card{margin:1rem}
+      .dash-nav{padding:1rem}
+      .dash-body{padding:1rem}
+    }
+  </style>
+</head>
+<body>
+
+  <!-- LANDING PAGE -->
+  <div id="page-landing" class="page active">
+    <nav class="navbar">
+      <ul class="nav-links">
+        <li><a href="#">Home</a></li>
+        <li><a href="#">About us</a></li>
+        <li><a href="#" class="nav-active">ChatBot</a></li>
+        <li><a href="#">Contacts</a></li>
+        <li><a href="#">Info</a></li>
+      </ul>
+      <button class="btn-signin-nav" onclick="openSignin()">Sign in</button>
+    </nav>
+    <section class="hero">
+      <div class="blob blob-1"></div>
+      <div class="blob blob-2"></div>
+      <div class="blob blob-3"></div>
+      <div class="robot-wrapper">
+        <div class="chat-bubble bubble-left"><span class="dots"><i></i><i></i><i></i></span></div>
+        <div class="robot">
+          <div class="robot-head">
+            <div class="robot-antenna"></div>
+            <div class="robot-ears"><div class="ear ear-left"></div><div class="ear ear-right"></div></div>
+            <div class="robot-face"><div class="robot-eye"></div><div class="robot-eye"></div><div class="robot-smile"></div></div>
+          </div>
+          <div class="robot-body">
+            <div class="robot-chest-light"></div>
+            <div class="robot-arm arm-left"></div>
+            <div class="robot-arm arm-right"></div>
+          </div>
+        </div>
+        <div class="chat-bubble bubble-right"><span class="dots"><i></i><i></i><i></i></span></div>
+      </div>
+      <div class="hero-content">
+        <h1 class="hero-title">The <span class="accent">AI</span><br><span class="accent">Chat</span> Bot</h1>
+        <p class="hero-desc">Lorem ipsum dolor sit amet, consectetuer adipiscing elit, sed diam nonummy nibh euismod tincidunt ut laoreet dolore magna aliquam erat volutpat.</p>
+        <button class="btn-run" onclick="openSignin()">Run ChatBot</button>
+      </div>
+      <p class="hero-tagline">Get Started Today — Try it Free</p>
+      <div class="deco deco-heart-1">&#9829;</div>
+      <div class="deco deco-heart-2">&#9829;</div>
+      <div class="deco deco-star">&#10022;</div>
+    </section>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div id="page-dashboard" class="page">
+    <nav class="dash-nav">
+      <div class="dash-nav-brand" id="dash-brand">AI <span>ChatBot</span></div>
+      <div class="dash-nav-right">
+        <span class="dash-notice" id="dash-notice">&#128276;</span>
+        <span class="dash-user-email" id="dash-user-email"></span>
+        <span id="dash-role-badge" class="dash-role-badge badge-student">Student</span>
+        <button class="btn-logout" onclick="logout()">Sign out</button>
+      </div>
+    </nav>
+    <div class="dash-body" id="dash-body-content"></div>
+  </div>
+
+  <!-- SIGN-IN OVERLAY — single form, no role tabs -->
+  <div class="signin-overlay" id="signin-overlay">
+    <div class="signin-card">
+      <button class="signin-close" onclick="closeSignin()" aria-label="Close">&times;</button>
+      <div class="signin-logo">
+        <div class="signin-logo-dot">&#129302;</div>
+        <span>AI ChatBot</span>
+      </div>
+      <h2>Welcome back</h2>
+      <p class="sub">Enter your credentials to continue</p>
+
+      <div class="form-group">
+        <label for="input-userid">Username</label>
+        <input type="text" id="input-userid" placeholder="Enter your username" autocomplete="username"/>
+      </div>
+      <div class="form-group">
+        <label for="input-password">Password</label>
+        <div class="pw-wrap">
+          <input type="password" id="input-password" placeholder="Enter your password" autocomplete="current-password"/>
+          <button class="pw-toggle" onclick="togglePw()" type="button" id="pw-toggle-btn">Show</button>
+        </div>
+      </div>
+
+      <button class="btn-submit" onclick="doSignin()">Sign In</button>
+      <p class="error-msg" id="error-msg">Incorrect username or password. Please try again.</p>
+    </div>
+  </div>
+
+  <script>
+    const USERS = {
+      'STU-0001': { password: 'student123', role: 'student' },
+      'STF-0001': { password: 'staff123',   role: 'staff'   },
+      'ADM-0001': { password: 'admin123',   role: 'admin'   },
+    };
+
+    function openSignin() {
+      document.getElementById('signin-overlay').classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+    function closeSignin() {
+      document.getElementById('signin-overlay').classList.remove('open');
+      document.body.style.overflow = '';
+      document.getElementById('error-msg').classList.remove('show');
+      document.getElementById('input-userid').value = '';
+      document.getElementById('input-password').value = '';
+    }
+    function togglePw() {
+      const inp = document.getElementById('input-password');
+      const btn = document.getElementById('pw-toggle-btn');
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+      btn.textContent = inp.type === 'password' ? 'Show' : 'Hide';
+    }
+    function doSignin() {
+      const uid = document.getElementById('input-userid').value.trim();
+      const pw  = document.getElementById('input-password').value;
+      const user = USERS[uid];
+      if (user && user.password === pw) {
+        closeSignin();
+        const role = user.role;
+        sessionStorage.setItem('currentRole', role);
+        if (role === 'admin') {
+          window.location.href = 'lms_courses.html';
+        } else {
+          loadDashboard(role);
+          window.location.hash = 'dashboard';
+        }
+      } else {
+        document.getElementById('error-msg').classList.add('show');
+      }
+    }
+    document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('input-password').addEventListener('keydown', e => {
+        if (e.key === 'Enter') doSignin();
+      });
+      document.getElementById('signin-overlay').addEventListener('click', function(e) {
+        if (e.target === this) closeSignin();
+      });
+
+      const storedRole = sessionStorage.getItem('currentRole');
+      if (window.location.hash === '#dashboard' && storedRole) {
+        loadDashboard(storedRole);
+      }
+    });
+    window.addEventListener('hashchange', () => {
+      if (window.location.hash === '#dashboard') {
+        const storedRole = sessionStorage.getItem('currentRole');
+        if (storedRole) {
+          loadDashboard(storedRole);
+        } else {
+          window.location.hash = '';
+          showPage('page-landing');
+        }
+      }
+    });
+    function logout() {
+      sessionStorage.removeItem('currentRole');
+      window.location.hash = '';
+      document.title = 'AI Chat Bot';
+      showPage('page-landing');
+    }
+    function showPage(id) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      window.scrollTo(0, 0);
+    }
+    function loadDashboard(role) {
+      const validRoles = ['student', 'staff', 'admin'];
+      const normalizedRole = validRoles.includes(role) ? role : 'admin';
+      showPage('page-dashboard');
+      const badge = document.getElementById('dash-role-badge');
+      const brand = document.getElementById('dash-brand');
+      const notice = document.getElementById('dash-notice');
+      const emailLabel = document.getElementById('dash-user-email');
+      badge.textContent = normalizedRole.charAt(0).toUpperCase() + normalizedRole.slice(1);
+      badge.className = 'dash-role-badge badge-' + normalizedRole;
+      if (normalizedRole === 'admin') {
+        brand.innerHTML = 'LMS <span>ADMIN</span>';
+        notice.textContent = '🔔';
+        emailLabel.textContent = 'admin@lms.com';
+      } else {
+        brand.innerHTML = 'AI <span>ChatBot</span>';
+        notice.textContent = '';
+        emailLabel.textContent = '';
+      }
+      document.getElementById('dash-body-content').innerHTML = getDashHTML(normalizedRole);
+      document.title = normalizedRole === 'admin' ? 'Admin Dashboard' : 'Dashboard';
+    }
+    function getDashHTML(role) {
+      if (role === 'student') return `
+        <div class="dash-welcome">
+          <h1>Good morning, Student &#128075;</h1>
+          <p>Here's an overview of your learning activity.</p>
+        </div>
+        <div class="dash-cards">
+          <div class="dash-card"><div class="dash-card-icon icon-blue">&#128218;</div><h3>Enrolled courses</h3><div class="val">6</div></div>
+          <div class="dash-card"><div class="dash-card-icon icon-green">&#9989;</div><h3>Assignments due</h3><div class="val">3</div></div>
+          <div class="dash-card"><div class="dash-card-icon icon-amber">&#11088;</div><h3>Average grade</h3><div class="val">84%</div></div>
+          <div class="dash-card"><div class="dash-card-icon icon-pink">&#128172;</div><h3>AI chats today</h3><div class="val">7</div></div>
+        </div>
+        <p class="dash-section-title">Upcoming assignments</p>
+        <div class="dash-list">
+          <div class="dash-list-item"><span>Introduction to Machine Learning — Quiz 3</span><span class="tag tag-red">Due today</span></div>
+          <div class="dash-list-item"><span>Data Structures — Lab Report</span><span class="tag tag-amber">Due in 2 days</span></div>
+          <div class="dash-list-item"><span>Web Development — Final Project</span><span class="tag tag-green">Due in 1 week</span></div>
+        </div>
+        <button class="dash-chatbot-btn">&#129302; Run ChatBot</button>`;
+
+      if (role === 'staff') return `
+        <div class="dash-welcome">
+          <h1>Good morning, Staff &#128075;</h1>
+          <p>Here's your teaching and course management overview.</p>
+        </div>
+        <div class="dash-cards">
+          <div class="dash-card"><div class="dash-card-icon icon-blue">&#128101;</div><h3>Students enrolled</h3><div class="val">142</div></div>
+          <div class="dash-card"><div class="dash-card-icon icon-green">&#128196;</div><h3>Courses managed</h3><div class="val">4</div></div>
+          <div class="dash-card"><div class="dash-card-icon icon-amber">&#128203;</div><h3>Pending reviews</h3><div class="val">18</div></div>
+          <div class="dash-card"><div class="dash-card-icon icon-pink">&#128172;</div><h3>AI sessions run</h3><div class="val">53</div></div>
+        </div>
+        <p class="dash-section-title">Recent submissions to review</p>
+        <div class="dash-list">
+          <div class="dash-list-item"><span>ML Quiz 3 — 38 submissions</span><span class="tag tag-amber">Pending review</span></div>
+          <div class="dash-list-item"><span>Data Structures Lab — 24 submissions</span><span class="tag tag-green">Reviewed</span></div>
+          <div class="dash-list-item"><span>Web Dev Final — 12 submissions</span><span class="tag tag-blue">In progress</span></div>
+        </div>
+        <button class="dash-chatbot-btn">&#129302; Run ChatBot</button>`;
+
+      return `
+        <div class="admin-grid">
+          <aside class="admin-sidebar">
+            <h3>Admin Controls</h3>
+            <nav>
+              <a class="active" href="#">Dashboard</a>
+              <a href="#">Manage Users</a>
+              <a href="#">Manage Courses</a>
+              <a href="#">Manage Assignments</a>
+              <a href="#">Manage Progress</a>
+              <a href="#">Classes</a>
+              <a href="#">Attendance</a>
+              <a href="#">Certificate Requests</a>
+              <a href="#">Settings</a>
+            </nav>
+          </aside>
+          <section class="admin-main">
+            <div class="admin-head">
+              <div>
+                <h2>All Courses (2)</h2>
+                <p>Overview of active courses, trainers, student counts and latest updates.</p>
+              </div>
+              <div class="admin-toolbar">
+                <div class="search-group">
+                  <span>&#128269;</span>
+                  <input type="search" placeholder="Search title, trainer, description" />
+                </div>
+                <button class="action-button">+ Create Course</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Title</th>
+                    <th>Trainer</th>
+                    <th>Price</th>
+                    <th>Students</th>
+                    <th>Updated</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>3</td>
+                    <td>Java</td>
+                    <td>Mahendher_T</td>
+                    <td>₹599.00</td>
+                    <td>2</td>
+                    <td>18 May 2026, 12:01 PM</td>
+                    <td>
+                      <button class="action-chip action-view">View</button>
+                      <button class="action-chip action-edit">Edit</button>
+                      <button class="action-chip action-delete">Delete</button>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>2</td>
+                    <td>Python</td>
+                    <td>Mahendher_T</td>
+                    <td>₹0.00</td>
+                    <td>1</td>
+                    <td>18 May 2026, 12:00 PM</td>
+                    <td>
+                      <button class="action-chip action-view">View</button>
+                      <button class="action-chip action-edit">Edit</button>
+                      <button class="action-chip action-delete">Delete</button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>`;
+    }
+  </script>
+</body>
+</html>
